@@ -101,7 +101,7 @@ const run = async (options: CliOptions): Promise<void> => {
 const program = new Command()
 
 program
-  .name('npm-audit-html')
+  .name('npm-audit-html-v2')
   .description('Generate an HTML report from `npm audit --json` output')
   .version(readPackageVersion())
   .option('-o, --output <file>', 'output file', 'npm-audit.html')

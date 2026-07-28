@@ -1,10 +1,19 @@
 {
-  "name": "npm-audit-html",
+  "name": "npm-audit-html-v2",
   "version": "0.0.0-development",
-  "description": "Generate a HTML report for NPM Audit",
+  "description": "Generate a self-contained HTML report from npm audit output",
+  "keywords": [
+    "npm",
+    "audit",
+    "security",
+    "vulnerabilities",
+    "report",
+    "html",
+    "cli"
+  ],
   "type": "module",
   "bin": {
-    "npm-audit-html": "dist/cli.js"
+    "npm-audit-html-v2": "dist/cli.js"
   },
   "files": [
     "dist",
@@ -25,8 +34,18 @@
     "test:golden": "npm run build:test && cd dist-test && UPDATE_GOLDEN=1 node --test",
     "prepare": "husky"
   },
-  "author": "eventOne Labs <opensource@event1.io>",
-  "repository": "eventOneHQ/npm-audit-html",
+  "author": "Gian Coppola",
+  "contributors": [
+    "eventOne Labs <opensource@event1.io> (original author)"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/giancoppola/npm-audit-html-v2.git"
+  },
+  "bugs": {
+    "url": "https://github.com/giancoppola/npm-audit-html-v2/issues"
+  },
+  "homepage": "https://github.com/giancoppola/npm-audit-html-v2#readme",
   "license": "MIT",
   "devDependencies": {
     "@commitlint/cli": "^19.8.1",
