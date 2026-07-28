@@ -1,0 +1,14 @@
+dist/
+dist-test/
+node_modules/
+coverage/
+package-lock.json
+CHANGELOG.md
+
+# Fixtures are captured `npm audit --json` output and a byte-compared golden
+# report — reformatting them would invalidate the tests.
+test/fixtures/
+
+# Prettier has no Handlebars parser.
+templates/
+*.hbs

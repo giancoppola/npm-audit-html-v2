@@ -5,7 +5,7 @@
 # Visual Studio Code - https://code.visualstudio.com/
 .settings/
 .vscode/
-tsconfig.json
+.idea/
 jsconfig.json
 
 ### Node ###
@@ -70,5 +70,12 @@ typings/
 
 
 # End of https://www.gitignore.io/api/node,code
-tests/
+
+# Build output
+dist/
+
+# Compiled test tree (see tsconfig.test.json)
+dist-test/
+
+# Generated reports
 npm-audit.html

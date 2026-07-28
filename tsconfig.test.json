@@ -1,0 +1,10 @@
+{
+  // Node 20 has no type-stripping, and 20.19 is the supported floor, so tests are
+  // compiled to dist-test/ and run from there with `node --test`.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist-test"
+  },
+  "include": ["src", "test"]
+}
