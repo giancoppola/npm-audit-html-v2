@@ -21,7 +21,8 @@ const NUMBER_FORMAT = new Intl.NumberFormat('en-US')
 export const formatDate = (value: Date | number | string): string =>
   DATE_FORMAT.format(new Date(value))
 
-export const formatNumber = (value: number): string => NUMBER_FORMAT.format(value)
+export const formatNumber = (value: number): string =>
+  NUMBER_FORMAT.format(value)
 
 /**
  * Semantic class names. The previous implementation returned Bootstrap badge

@@ -68,7 +68,10 @@ test('via splits into advisories and the packages that pull them in', async () =
 
   const octokit = model.packages.find(pkg => pkg.name === '@octokit/core')
   assert.ok(octokit)
-  assert.deepEqual(octokit.viaPackages, ['@octokit/graphql', '@octokit/request'])
+  assert.deepEqual(octokit.viaPackages, [
+    '@octokit/graphql',
+    '@octokit/request'
+  ])
   assert.equal(octokit.advisories.length, 0)
   assert.deepEqual(octokit.effects, ['@octokit/rest'])
 
@@ -76,7 +79,10 @@ test('via splits into advisories and the packages that pull them in', async () =
   assert.ok(lodash)
   assert.equal(lodash.viaPackages.length, 0)
   assert.equal(lodash.advisories.length, 1)
-  assert.equal(lodash.advisories[0]?.url, 'https://github.com/advisories/GHSA-jf85-cpcp-j695')
+  assert.equal(
+    lodash.advisories[0]?.url,
+    'https://github.com/advisories/GHSA-jf85-cpcp-j695'
+  )
   assert.deepEqual(lodash.advisories[0]?.cwe, ['CWE-1321'])
 })
 

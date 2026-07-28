@@ -34,7 +34,10 @@ test('the v2 guard accepts only v2 reports', async () => {
 })
 
 test('v1 reports and audit-fix output are told apart', async () => {
-  assert.equal(isAuditReportV1(await readJsonFixture('audit-v1-legacy.json')), true)
+  assert.equal(
+    isAuditReportV1(await readJsonFixture('audit-v1-legacy.json')),
+    true
+  )
   assert.equal(isAuditReportV1(await readJsonFixture('audit-v2.json')), false)
 
   assert.equal(

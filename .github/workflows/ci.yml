@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, format and types
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+
+  test:
+    name: Node ${{ matrix.node-version }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # 20.19 is the supported floor; 22 and 24 are the current LTS lines.
+        node-version: [20, 22, 24]
+        os: [ubuntu-latest]
+        include:
+          - os: macos-latest
+            node-version: 22
+          # Never previously tested on Windows. Path handling and the
+          # byte-compared golden report are the things at risk there.
+          - os: windows-latest
+            node-version: 22
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  smoke:
+    name: End-to-end
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
+      - name: Render the committed fixture
+        run: |
+          node dist/cli.js -i test/fixtures/audit-v2.json -o smoke.html
+          test -s smoke.html
+          grep -q 'lodash' smoke.html
+          grep -q 'sev-critical' smoke.html
+
+      - name: Render real npm audit output
+        # The fixtures are frozen, so this is the only check that would notice
+        # npm changing its report format under us.
+        run: |
+          { npm audit --json || true; } > audit.json
+          node dist/cli.js -i audit.json -o live.html
+          test -s live.html
+
+      - name: Fail on no subresource loads
+        run: |
+          if grep -Eiq '<(script|link|img|source|iframe)[^>]+(src|href)="https?://' smoke.html; then
+            echo 'Report loads an external subresource'
+            exit 1
+          fi
+
+      - name: Check the published file list
+        run: |
+          npm pack --dry-run --json > pack.json
+          node -e "
+            const files = JSON.parse(require('fs').readFileSync('pack.json', 'utf8'))[0].files.map(f => f.path);
+            const unexpected = files.filter(f => !f.startsWith('dist/') && !f.startsWith('templates/') && !['package.json', 'README.md', 'LICENSE'].includes(f));
+            if (unexpected.length) { console.error('Unexpected files in the tarball:', unexpected); process.exit(1); }
+            if (!files.some(f => f.startsWith('templates/'))) { console.error('Template missing from the tarball'); process.exit(1); }
+          "

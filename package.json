@@ -22,18 +22,26 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:golden": "npm run build:test && cd dist-test && UPDATE_GOLDEN=1 node --test"
+    "test:golden": "npm run build:test && cd dist-test && UPDATE_GOLDEN=1 node --test",
+    "prepare": "husky"
   },
   "author": "eventOne Labs <opensource@event1.io>",
   "repository": "eventOneHQ/npm-audit-html",
   "license": "MIT",
   "devDependencies": {
+    "@commitlint/cli": "^19.8.1",
+    "@commitlint/config-conventional": "^19.8.1",
     "@eslint/js": "^10.0.1",
+    "@semantic-release/changelog": "^6.0.3",
+    "@semantic-release/git": "^10.0.1",
     "@types/node": "^20.19.43",
     "eslint": "^10.8.0",
     "eslint-config-prettier": "^10.1.8",
     "globals": "^17.8.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.5.2",
     "prettier": "^3.9.6",
+    "semantic-release": "^24.2.9",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.65.0"
   },
@@ -41,5 +49,14 @@
     "commander": "^14.0.3",
     "handlebars": "^4.7.9",
     "open": "^11.0.0"
+  },
+  "lint-staged": {
+    "*.{ts,js,mjs}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml}": [
+      "prettier --write"
+    ]
   }
 }

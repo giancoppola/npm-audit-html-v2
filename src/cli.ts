@@ -32,7 +32,9 @@ const dim = (value: string): string =>
 
 /** OSC-8 hyperlink, replacing the `terminal-link` dependency. */
 const link = (label: string, url: string): string =>
-  useColor ? `\u001B]8;;${url}\u0007${label}\u001B]8;;\u0007` : `${label} (${url})`
+  useColor
+    ? `\u001B]8;;${url}\u0007${label}\u001B]8;;\u0007`
+    : `${label} (${url})`
 
 const readInput = async (input?: string): Promise<string> => {
   if (input !== undefined) {
@@ -103,7 +105,10 @@ program
   .description('Generate an HTML report from `npm audit --json` output')
   .version(readPackageVersion())
   .option('-o, --output <file>', 'output file', 'npm-audit.html')
-  .option('-i, --input <file>', 'read the audit report from a file instead of stdin')
+  .option(
+    '-i, --input <file>',
+    'read the audit report from a file instead of stdin'
+  )
   .option('--open', 'open the report in your default browser', false)
   .addOption(
     new Option('-c, --theme <theme>', 'report theme')
@@ -111,7 +116,11 @@ program
       .default('light')
   )
   .option('-t, --template <file>', 'custom Handlebars template')
-  .option('-f, --fatal-exit-code', 'exit 1 if any vulnerabilities were found', false)
+  .option(
+    '-f, --fatal-exit-code',
+    'exit 1 if any vulnerabilities were found',
+    false
+  )
   .action(async () => {
     await run(program.opts<CliOptions>())
   })
@@ -128,7 +137,12 @@ try {
   console.error(red('An unexpected error occurred. This is a bug:'))
   console.error(error)
   console.error(
-    dim(link('Please report it', 'https://github.com/giancoppola/npm-audit-html-v2/issues'))
+    dim(
+      link(
+        'Please report it',
+        'https://github.com/giancoppola/npm-audit-html-v2/issues'
+      )
+    )
   )
   process.exit(1)
 }
