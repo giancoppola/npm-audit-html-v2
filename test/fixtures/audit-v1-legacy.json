@@ -1,0 +1,36 @@
+{
+  "actions": [],
+  "advisories": {
+    "1065": {
+      "id": 1065,
+      "module_name": "handlebars",
+      "severity": "high",
+      "title": "Prototype Pollution",
+      "overview": "Versions of `handlebars` prior to 4.5.3 are vulnerable to prototype pollution.",
+      "recommendation": "Upgrade to version 4.5.3 or later.",
+      "url": "https://npmjs.com/advisories/1065",
+      "vulnerable_versions": "<4.5.3",
+      "findings": [
+        {
+          "version": "4.1.2",
+          "paths": ["handlebars"]
+        }
+      ]
+    }
+  },
+  "muted": [],
+  "metadata": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 1,
+      "critical": 0
+    },
+    "dependencies": 255,
+    "devDependencies": 208,
+    "optionalDependencies": 5,
+    "totalDependencies": 255
+  },
+  "runId": "9cd3b2fa-1d0c-4a3e-9b30-5e3a2d5f31c2"
+}

@@ -77,7 +77,7 @@ const run = async (options: CliOptions): Promise<void> => {
   const raw = await readInput(options.input)
   const data = parseAuditJson(raw)
 
-  const { html, totalVulnerabilities } = await generateReport({
+  const { html, viewModel } = await generateReport({
     data,
     templatePath: options.template ?? defaultTemplatePath,
     theme: options.theme
@@ -91,7 +91,7 @@ const run = async (options: CliOptions): Promise<void> => {
     await open(resolve(options.output))
   }
 
-  if (totalVulnerabilities > 0 && options.fatalExitCode) {
+  if (viewModel.totals.vulnerabilities > 0 && options.fatalExitCode) {
     process.exitCode = 1
   }
 }

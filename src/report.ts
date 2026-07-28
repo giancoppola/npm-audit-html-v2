@@ -1,53 +1,58 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 
+import { normalize } from './audit/normalize.js'
+import {
+  isAuditFixOutput,
+  isAuditReportV1,
+  isAuditReportV2,
+  type AuditReportV2
+} from './audit/types.js'
 import { CliError } from './errors.js'
 import { renderTemplate } from './render/template.js'
+import type { ReportViewModel } from './view-model.js'
 
 export type Theme = 'light' | 'dark' | 'auto'
-
-interface AuditReport {
-  metadata?: { vulnerabilities?: Record<string, number> }
-  updated?: unknown
-}
 
 export interface GenerateReportOptions {
   data: unknown
   templatePath: string
   theme: Theme
+  /** Injectable so rendered output is reproducible in tests. */
   generatedAt?: Date
 }
 
 export interface GenerateReportResult {
   html: string
-  totalVulnerabilities: number
+  viewModel: ReportViewModel
 }
 
-const assertAuditReport = (data: unknown): AuditReport => {
-  if (typeof data !== 'object' || data === null) {
+/**
+ * Rejects anything that is not an audit v2 report, saying which of the three
+ * ways it went wrong. Collapsing these into one message is what made the
+ * original "Failed to parse NPM Audit JSON!" so unhelpful.
+ */
+const assertAuditReportV2 = (data: unknown): AuditReportV2 => {
+  if (isAuditReportV2(data)) return data
+
+  if (isAuditFixOutput(data)) {
     throw new CliError(
-      "The provided data doesn't look like an npm audit report.",
-      'Did you run `npm audit --json`?'
+      'This looks like `npm audit fix` output, which reports what changed rather than what is vulnerable.',
+      'Run `npm audit --json` instead.'
     )
   }
 
-  const report = data as AuditReport
-
-  if (!report.metadata) {
-    if (report.updated !== undefined) {
-      throw new CliError(
-        'This looks like `npm audit fix` output, which cannot be turned into a report.',
-        'Run `npm audit --json` instead — see https://github.com/eventOneHQ/npm-audit-html/issues/3'
-      )
-    }
-
+  if (isAuditReportV1(data)) {
     throw new CliError(
-      "The provided data doesn't look like an npm audit report.",
-      'Did you run `npm audit --json`?'
+      'This is an npm 6 audit report (audit format v1), which is no longer supported.',
+      'npm 7 and later emit the v2 format this tool reads. Upgrade npm, or use npm-audit-html v1.x.'
     )
   }
 
-  return report
+  throw new CliError(
+    "The provided data doesn't look like an npm audit report.",
+    'Did you run `npm audit --json`?'
+  )
 }
 
 export const generateReport = async ({
@@ -56,25 +61,11 @@ export const generateReport = async ({
   theme,
   generatedAt = new Date()
 }: GenerateReportOptions): Promise<GenerateReportResult> => {
-  const report = assertAuditReport(data)
+  const report = assertAuditReportV2(data)
+  const viewModel = normalize(report, { theme, generatedAt })
+  const html = await renderTemplate(templatePath, viewModel)
 
-  const counts = report.metadata?.vulnerabilities ?? {}
-  const totalVulnerabilities = Object.values(counts).reduce(
-    (sum, count) => sum + count,
-    0
-  )
-
-  const html = await renderTemplate(templatePath, {
-    ...report,
-    metadata: {
-      ...report.metadata,
-      vulnerabilities: { ...counts, total: totalVulnerabilities }
-    },
-    theme,
-    date: generatedAt.getTime()
-  })
-
-  return { html, totalVulnerabilities }
+  return { html, viewModel }
 }
 
 /**
