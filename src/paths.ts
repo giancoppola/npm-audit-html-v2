@@ -1,23 +1,38 @@
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 /**
- * Paths that are relative to the package root.
+ * Locates the package root by walking up from this file until a package.json
+ * turns up.
  *
- * This module compiles to `dist/paths.js`, so `..` from here is the package
- * root. That is the whole reason it lives at the root of `src/` — do not move
- * it into a subdirectory or inline it into `src/render/`, both of which would
- * silently need a different number of `..` segments.
+ * The obvious alternative — a fixed `new URL('../templates/...')` — encodes how
+ * deep this module sits in the build output, which is only true for one build.
+ * The test build compiles src/ to dist-test/src/, one level deeper than dist/,
+ * and a fixed `..` silently resolved the template to a path that does not
+ * exist. Searching upward holds for both.
  */
+const findPackageRoot = (from: string): URL => {
+  let dir = new URL('./', from)
 
-export const packageRoot = new URL('../', import.meta.url)
+  for (;;) {
+    if (existsSync(fileURLToPath(new URL('package.json', dir)))) return dir
+
+    const parent = new URL('../', dir)
+    if (parent.href === dir.href) {
+      throw new Error(`Could not find a package root above ${from}`)
+    }
+    dir = parent
+  }
+}
+
+export const packageRoot = findPackageRoot(import.meta.url)
 
 export const defaultTemplatePath = fileURLToPath(
   new URL('templates/report.hbs', packageRoot)
 )
 
-export const readPackageVersion = async (): Promise<string> => {
-  const { readFile } = await import('node:fs/promises')
-  const raw = await readFile(new URL('package.json', packageRoot), 'utf8')
+export const readPackageVersion = (): string => {
+  const raw = readFileSync(new URL('package.json', packageRoot), 'utf8')
   const pkg = JSON.parse(raw) as { version?: string }
   return pkg.version ?? '0.0.0'
 }

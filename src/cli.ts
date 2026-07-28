@@ -101,7 +101,7 @@ const program = new Command()
 program
   .name('npm-audit-html')
   .description('Generate an HTML report from `npm audit --json` output')
-  .version(await readPackageVersion())
+  .version(readPackageVersion())
   .option('-o, --output <file>', 'output file', 'npm-audit.html')
   .option('-i, --input <file>', 'read the audit report from a file instead of stdin')
   .option('--open', 'open the report in your default browser', false)

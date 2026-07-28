@@ -75,7 +75,7 @@ typings/
 dist/
 
 # Compiled test tree (see tsconfig.test.json)
-.tmp-test/
+dist-test/
 
 # Generated reports
 npm-audit.html

@@ -1,5 +1,5 @@
 dist/
-.tmp-test/
+dist-test/
 node_modules/
 coverage/
 package-lock.json

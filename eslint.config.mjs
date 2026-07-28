@@ -9,7 +9,7 @@ export default tseslint.config(
   {
     ignores: [
       'dist/**',
-      '.tmp-test/**',
+      'dist-test/**',
       'node_modules/**',
       'test/fixtures/**',
       'coverage/**'
@@ -24,7 +24,9 @@ export default tseslint.config(
     languageOptions: {
       globals: globals.node,
       parserOptions: {
-        projectService: true,
+        // Both projects, so test/ is type-checked too — tsconfig.json alone
+        // covers only src/ and the rules would fail on anything else.
+        project: ['./tsconfig.json', './tsconfig.test.json'],
         tsconfigRootDir: import.meta.dirname
       }
     },
@@ -32,6 +34,15 @@ export default tseslint.config(
       // TypeScript resolves identifiers itself; leaving this on just duplicates
       // the compiler's job and misfires on ambient types.
       'no-undef': 'off'
+    }
+  },
+
+  {
+    files: ['test/**/*.ts'],
+    rules: {
+      // node:test's `test()` returns a promise that the runner owns. Awaiting
+      // it at the top level is not the idiom and would serialise the suite.
+      '@typescript-eslint/no-floating-promises': 'off'
     }
   },
 
