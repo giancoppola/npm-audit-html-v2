@@ -1,0 +1,8 @@
+# Normalise line endings on checkout. The test suite compares a committed golden
+# HTML report byte-for-byte, and CI runs that comparison on Windows too — without
+# this, git would hand the Windows runner CRLF and the comparison would fail.
+* text=auto eol=lf
+
+*.hbs  text eol=lf
+*.html text eol=lf
+*.json text eol=lf
