@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url'
 export const packageRoot = new URL('../', import.meta.url)
 
 export const defaultTemplatePath = fileURLToPath(
-  new URL('templates/template.hbs', packageRoot)
+  new URL('templates/report.hbs', packageRoot)
 )
 
 export const readPackageVersion = async (): Promise<string> => {

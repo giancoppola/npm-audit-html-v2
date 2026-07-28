@@ -1,6 +1,6 @@
 import type Handlebars from 'handlebars'
 
-import { isSeverity, severityRank } from '../audit/types.js'
+import { isSeverity } from '../audit/types.js'
 
 /**
  * Locale and time zone are pinned rather than left to the host.
@@ -31,11 +31,17 @@ export const formatNumber = (value: number): string => NUMBER_FORMAT.format(valu
 export const severityClass = (severity: string): string =>
   isSeverity(severity) ? `sev-${severity}` : 'sev-unknown'
 
+/**
+ * Only formatting helpers are registered.
+ *
+ * `severityClass` and `severityRank` are deliberately NOT helpers: the view
+ * model already carries both as fields on every package and advisory, and
+ * Handlebars resolves a helper before a context property of the same name. A
+ * `{{severityClass}}` helper therefore shadows the field inside `{{#each}}`,
+ * gets called with no arguments, and silently returns the fallback — which
+ * rendered every badge in the report as `sev-unknown`.
+ */
 export const registerHelpers = (handlebars: typeof Handlebars): void => {
   handlebars.registerHelper('formatDate', formatDate)
   handlebars.registerHelper('formatNumber', formatNumber)
-  handlebars.registerHelper('severityClass', severityClass)
-  handlebars.registerHelper('severityRank', (severity: string): number =>
-    isSeverity(severity) ? severityRank(severity) : Number.MAX_SAFE_INTEGER
-  )
 }
